@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мир, в котором мы живём — Архив работ</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1e293b, #0b1120 60%);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-admin {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-admin:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Панель администратора */
+    .admin-panel {
+      display: none;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .admin-panel.active {
+      display: block;
+    }
+
+    .admin-panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      line-height: 1.45;
+    }
+
+    /* Список работ */
+    .works-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .work-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .work-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .work-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .work-file {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .work-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Модальное окно кода */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .modal h3 {
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .modal input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>🌍 Мир, в котором мы живём</h1>
+        <p>Архив учебных работ (.docx) по датам сдачи</p>
+      </div>
+      <button class="btn btn-admin" id="openAdminBtn">🔐 Код доступа</button>
+    </header>
+
+    <!-- Секретная панель добавления (открывается кодом 2014204) -->
+    <section class="admin-panel" id="adminPanel">
+      <h2>🛠️ Панель добавления работ (Код активирован)</h2>
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Дата сдачи (название работы)</label>
+          <input type="text" id="workDate" placeholder="Например: 18.12.26">
+        </div>
+        <div class="input-group">
+          <label>Имя файла .docx в папке</label>
+          <input type="text" id="workFile" placeholder="Например: 18-12-26.docx">
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom: 14px;">
+        <label>Краткое описание (необязательно)</label>
+        <input type="text" id="workDesc" placeholder="Тема или заметка к работе">
+      </div>
+
+      <div class="admin-actions">
+        <button class="btn btn-primary" id="addWorkBtn">➕ Добавить в список</button>
+        <button class="btn btn-success" id="exportHtmlBtn">💾 Скачать обновлённый index.html для GitHub</button>
+      </div>
+
+      <div class="hint-box">
+        <strong>Как обновить сайт на GitHub:</strong><br>
+        1. Добавь новую запись выше.<br>
+        2. Нажми <b>«Скачать обновлённый index.html для GitHub»</b>.<br>
+        3. Загрузи новый файл <code>.docx</code> и скачанный <code>index.html</code> в свой репозиторий на GitHub (с заменой старого).
+      </div>
+    </section>
+
+    <!-- Список работ -->
+    <main class="works-list" id="worksList"></main>
+  </div>
+
+  <!-- Окно ввода кода -->
+  <div class="modal-backdrop" id="codeModal">
+    <div class="modal">
+      <h3>Вход в режим редактора</h3>
+      <p>Введите секретный код для добавления работ</p>
+      <input type="password" id="secretInput" placeholder="•••••••" maxlength="10">
+      <div class="error-msg" id="codeError" style="display: none;">Неверный код! Попробуйте ещё раз.</div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn btn-outline" id="closeModalBtn">Отмена</button>
+        <button class="btn btn-primary" id="submitCodeBtn">Войти</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="works-data-script">
+    let works = [];
+  </script>
+
+  <script>
+    const SECRET_CODE = "2014204";
+    let isAdmin = false;
+
+    const worksList = document.getElementById("worksList");
+    const codeModal = document.getElementById("codeModal");
+    const secretInput = document.getElementById("secretInput");
+    const codeError = document.getElementById("codeError");
+    const adminPanel = document.getElementById("adminPanel");
+
+    function getViewerUrl(fileName) {
+      const fullFileUrl = new URL(fileName, window.location.href).href;
+      if (window.location.protocol.startsWith("http")) {
+        return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(fullFileUrl)}`;
+      }
+      return fileName;
+    }
+
+    function renderWorks() {
+      worksList.innerHTML = "";
+      works.forEach((work, index) => {
+        const card = document.createElement("div");
+        card.className = "work-card";
+
+        const badgeHtml = work.latest
+          ? `<span class="badge">🔥 Ближайшая сдача</span>`
+          : `<span class="badge" style="background: rgba(148,163,184,0.16); color: #cbd5e1;">Архив</span>`;
+
+        const deleteBtn = isAdmin
+          ? `<button class="btn btn-danger" onclick="deleteWork(${index})">Удалить</button>`
+          : "";
+
+        card.innerHTML = `
+          <div class="work-info">
+            ${badgeHtml}
+            <div class="work-title">${work.title}</div>
+            <div class="work-file">📄 ${work.file}${work.desc ? " • " + work.desc : ""}</div>
+          </div>
+          <div class="work-buttons">
+            <a class="btn btn-outline" href="${getViewerUrl(work.file)}" target="_blank" rel="noopener">👁️ Посмотреть</a>
+            <a class="btn btn-primary" href="${work.file}" download>⬇️ Скачать .docx</a>
+            ${deleteBtn}
+          </div>
+        `;
+        worksList.appendChild(card);
+      });
+    }
+
+    window.deleteWork = function(index) {
+      works.splice(index, 1);
+      renderWorks();
+    };
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      if (isAdmin) {
+        adminPanel.classList.toggle("active");
+        return;
+      }
+      codeError.style.display = "none";
+      secretInput.value = "";
+      codeModal.classList.add("open");
+      secretInput.focus();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      codeModal.classList.remove("open");
+    });
+
+    function checkCode() {
+      if (secretInput.value.trim() === SECRET_CODE) {
+        isAdmin = true;
+        codeModal.classList.remove("open");
+        adminPanel.classList.add("active");
+        document.getElementById("openAdminBtn").textContent = "🛠️ Панель открыта";
+        renderWorks();
+      } else {
+        codeError.style.display = "block";
+      }
+    }
+
+    document.getElementById("submitCodeBtn").addEventListener("click", checkCode);
+    secretInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkCode();
+    });
+
+    document.getElementById("addWorkBtn").addEventListener("click", () => {
+      const dateTitle = document.getElementById("workDate").value.trim();
+      let fileName = document.getElementById("workFile").value.trim();
+      const desc = document.getElementById("workDesc").value.trim();
+
+      if (!dateTitle || !fileName) {
+        alert("Укажи дату сдачи и имя файла .docx!");
+        return;
+      }
+      if (!fileName.toLowerCase().endsWith(".docx")) {
+        fileName += ".docx";
+      }
+
+      works.forEach(w => w.latest = false);
+      works.unshift({
+        title: `Работа к сдаче ${dateTitle}`,
+        file: fileName,
+        desc: desc || "Новая работа",
+        latest: true
+      });
+
+      document.getElementById("workDate").value = "";
+      document.getElementById("workFile").value = "";
+      document.getElementById("workDesc").value = "";
+      renderWorks();
+    });
+
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("#adminPanel").classList.remove("active");
+      clone.querySelector("#codeModal").classList.remove("open");
+      clone.querySelector("#openAdminBtn").textContent = "🔐 Код доступа";
+      clone.querySelector("#worksList").innerHTML = "";
+
+      const dataScript = clone.querySelector("#works-data-script");
+      dataScript.textContent = `\n    let works = ${JSON.stringify(works, null, 6)};\n  `;
+
+      const fullHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+    });
+
+    renderWorks();
+  </script>
+
+</body></html>
